@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EngiAI Eval — Nghiên cứu Mô hình Đánh giá & Lựa chọn Công cụ AI cho Sinh viên Kỹ thuật</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Be Vietnam Pro & Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0F172A',
+                            800: '#1E293B',
+                            700: '#334155',
+                        },
+                        tech: {
+                            600: '#2563EB',
+                            500: '#3B82F6',
+                            400: '#0EA5E9',
+                            50: '#EFF6FF',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Tùy chỉnh thanh cuộn và hiệu ứng nền kỹ thuật tinh tế */
+        body {
+            background-color: #F8FAFC;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        .tech-grid-bg {
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.08);
+            border-color: #93C5FD;
+        }
+        @keyframes pulseFlow {
+            0%, 100% { opacity: 0.45; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        .flow-pulse {
+            animation: pulseFlow 3s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-blue-600 selection:text-white">
+
+    <!-- ==================== 1. STICKY NAVBAR ==================== -->
+    <header class="sticky top-0 z-50 glass-nav border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo & Tên dự án -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="block text-lg font-extrabold tracking-tight text-slate-900 leading-none">
+                            EngiAI <span class="text-blue-600">Eval</span>
+                        </span>
+                        <span class="block text-[11px] font-medium text-slate-500 mt-1">
+                            Mô hình Đánh giá AI Kỹ thuật
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav Links -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600">
+                    <a href="#tieu-chi" class="hover:text-blue-600 transition-colors">Tiêu chí</a>
+                    <a href="#mo-hinh" class="hover:text-blue-600 transition-colors">Mô hình đánh giá</a>
+                    <a href="#thu-nghiem" class="hover:text-blue-600 transition-colors">Thử nghiệm</a>
+                    <a href="#lo-trinh" class="hover:text-blue-600 transition-colors">Lộ trình</a>
+                    <a href="#doi-ngu" class="hover:text-blue-600 transition-colors">Đội ngũ</a>
+                </nav>
+
+                <!-- CTA Button & Mobile Menu Trigger -->
+                <div class="flex items-center gap-3">
+                    <a href="#bo-chon-ai" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-blue-600/25 transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                        </svg>
+                        <span>Thử bộ chọn AI</span>
+                    </a>
+
+                    <button id="mobileMenuBtn" aria-label="Mở menu" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+            <a href="#tieu-chi" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">01. Tiêu chí C1–C5</a>
+            <a href="#mo-hinh" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">02. Mô hình đánh giá</a>
+            <a href="#bo-chon-ai" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-blue-600 bg-blue-50/70">03. Thử bộ chọn AI tương tác</a>
+            <a href="#thu-nghiem" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">04. Ma trận Thử nghiệm</a>
+            <a href="#lo-trinh" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">05. Lộ trình nghiên cứu</a>
+            <a href="#doi-ngu" class="block px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-600">06. Đội ngũ thực hiện</a>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section class="relative pt-10 pb-16 sm:pt-16 sm:pb-24 tech-grid-bg border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                
+                <!-- Cột trái: Nội dung đề tài -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Badge trên cùng -->
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs sm:text-sm font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                        <span>Nghiên cứu Khoa học Sinh viên • Khoa Kỹ thuật Máy tính & Điện tử (VKU)</span>
+                    </div>
+
+                    <!-- Tiêu đề chính H1 -->
+                    <h1 class="text-2xl sm:text-4xl lg:text-[40px] font-extrabold text-slate-900 tracking-tight leading-[1.22]">
+                        Nghiên cứu Mô hình Đánh giá và Lựa chọn Công cụ Hỗ trợ Học tập / Làm việc AI cho <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-sky-500">Sinh viên Kỹ thuật</span>
+                    </h1>
+
+                    <!-- Mô tả ngắn -->
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+                        Hệ thống khung tiêu chí đa chiều <strong class="text-slate-800 font-semibold">C1–C5</strong> kết hợp trọng số theo từng tác vụ kỹ thuật (Lập trình nhúng C++/Arduino/ESP32, Đọc hiểu Datasheet, Toán mạch & Mô phỏng, Báo cáo & Trích dẫn học thuật) giúp sinh viên kỹ thuật chọn đúng công cụ AI tối ưu hiệu suất.
+                    </p>
+
+                    <!-- 2 nút CTA -->
+                    <div class="flex flex-wrap items-center gap-3.5 pt-1">
+                        <a href="#bo-chon-ai" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-blue-600/25 transition-all active:scale-95">
+                            <span>Trải nghiệm Bộ chọn AI</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </a>
+                        <a href="#tieu-chi" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-semibold text-sm sm:text-base transition-all">
+                            <span>Khám phá Tiêu chí C1–C5</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Minh họa Sci-Fi AI & Engineering Lab + Sơ đồ kiến trúc -->
+                <div class="lg:col-span-5" id="mo-hinh">
+                    <div class="bg-slate-950 rounded-2xl border border-blue-500/30 shadow-2xl shadow-blue-950/30 overflow-hidden relative">
+                        <!-- Khung ảnh minh họa Sci-Fi Lab 16:9 -->
+                        <div class="relative aspect-[16/10] w-full overflow-hidden bg-[#040B1A] border-b border-blue-500/20">
+                            <canvas id="heroSciFiCanvas" class="absolute inset-0 w-full h-full opacity-80"></canvas>
+                            <!-- SVG Minh họa Kỹ sư AI & Mạng nơ-ron Hologram -->
+                            <svg viewBox="0 0 800 500" class="relative z-10 w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="labGlow" cx="50%" cy="45%" r="55%">
+                                        <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.38"/>
+                                        <stop offset="55%" stop-color="#1D4ED8" stop-opacity="0.15"/>
+                                        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+                                    </radialGradient>
+                                    <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.85"/>
+                                        <stop offset="50%" stop-color="#818CF8" stop-opacity="0.65"/>
+                                        <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.9"/>
+                                    </linearGradient>
+                                    <linearGradient id="suitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#E2E8F0"/>
+                                        <stop offset="50%" stop-color="#94A3B8"/>
+                                        <stop offset="100%" stop-color="#334155"/>
+                                    </linearGradient>
+                                    <filter id="neonCyan" x="-30%" y="-30%" width="160%" height="160%">
+                                        <feGaussianBlur stdDeviation="5" result="blur"/>
+                                        <feMerge>
+                                            <feMergeNode in="blur"/>
+                                            <feMergeNode in="SourceGraphic"/>
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+
+                                <!-- Nền phòng Lab mờ chiều sâu -->
+                                <rect width="800" height="500" fill="url(#labGlow)"/>
+                                <g opacity="0.22" stroke="#38BDF8" stroke-width="1">
+                                    <rect x="40" y="55" width="165" height="230" rx="12" fill="#0F172A"/>
+                                    <rect x="595" y="55" width="165" height="230" rx="12" fill="#0F172A"/>
+                                    <line x1="0" y1="395" x2="800" y2="395" stroke-width="1.5"/>
+                                    <line x1="60" y1="395" x2="180" y2="310"/>
+                                    <line x1="740" y1="395" x2="620" y2="310"/>
+                                </g>
+
+                                <!-- Mạng lưới node Hologram bên phải (lấy cảm hứng từ ảnh 2) -->
+                                <g stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.6" filter="url(#neonCyan)">
+                                    <line x1="455" y1="130" x2="565" y2="95"/>
+                                    <line x1="455" y1="130" x2="545" y2="205"/>
+                                    <line x1="565" y1="95" x2="685" y2="145"/>
+                                    <line x1="545" y1="205" x2="685" y2="145"/>
+                                    <line x1="545" y1="205" x2="655" y2="285"/>
+                                    <line x1="435" y1="265" x2="545" y2="205"/>
+                                    <line x1="435" y1="265" x2="565" y2="330"/>
+                                    <line x1="565" y1="330" x2="655" y2="285"/>
+                                </g>
+
+                                <!-- Các nút tròn Hologram phát sáng -->
+                                <g filter="url(#neonCyan)">
+                                    <circle cx="455" cy="130" r="24" fill="#082F49" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="455" y="135" text-anchor="middle" fill="#7DD3FC" font-family="monospace" font-size="13" font-weight="bold">C1</text>
+
+                                    <circle cx="565" cy="95" r="22" fill="#082F49" stroke="#22D3EE" stroke-width="2"/>
+                                    <text x="565" y="100" text-anchor="middle" fill="#67E8F9" font-family="monospace" font-size="13" font-weight="bold">C2</text>
+
+                                    <circle cx="685" cy="145" r="26" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2.2"/>
+                                    <text x="685" y="150" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="13" font-weight="bold">C3</text>
+
+                                    <circle cx="545" cy="205" r="32" fill="#0369A1" fill-opacity="0.65" stroke="#7DD3FC" stroke-width="2.5"/>
+                                    <text x="545" y="203" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="12" font-weight="bold">AI</text>
+                                    <text x="545" y="217" text-anchor="middle" fill="#BAE6FD" font-family="monospace" font-size="10">EVAL</text>
+
+                                    <circle cx="435" cy="265" r="21" fill="#082F49" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="435" y="270" text-anchor="middle" fill="#7DD3FC" font-family="monospace" font-size="12" font-weight="bold">C4</text>
+
+                                    <circle cx="655" cy="285" r="23" fill="#082F49" stroke="#22D3EE" stroke-width="2"/>
+                                    <text x="655" y="290" text-anchor="middle" fill="#67E8F9" font-family="monospace" font-size="12" font-weight="bold">C5</text>
+
+                                    <circle cx="565" cy="330" r="20" fill="#082F49" stroke="#34D399" stroke-width="2"/>
+                                    <text x="565" y="335" text-anchor="middle" fill="#6EE7B7" font-family="monospace" font-size="11" font-weight="bold">W%</text>
+                                </g>
+
+                                <!-- Nhân vật AI / Kỹ sư Cybernetic bên trái -->
+                                <g transform="translate(85, 65)">
+                                    <!-- Thân áo giáp kỹ thuật trắng bạc -->
+                                    <path d="M55 340 C55 245, 95 215, 165 215 C235 215, 275 245, 275 340 Z" fill="url(#suitGrad)"/>
+                                    <path d="M115 218 L165 265 L215 218" fill="none" stroke="#0EA5E9" stroke-width="3"/>
+                                    <!-- Cổ khớp cơ khí -->
+                                    <rect x="142" y="175" width="46" height="45" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+                                    <line x1="145" y1="190" x2="185" y2="190" stroke="#38BDF8" stroke-width="1.5"/>
+                                    <line x1="145" y1="204" x2="185" y2="204" stroke="#38BDF8" stroke-width="1.5"/>
+                                    <!-- Đầu & Mũ bảo hộ AI -->
+                                    <path d="M112 115 C112 60, 218 60, 218 115 L214 162 C214 185, 188 196, 165 196 C142 196, 116 185, 116 162 Z" fill="url(#suitGrad)"/>
+                                    <!-- Tai nghe phát sáng neon xanh -->
+                                    <rect x="100" y="98" width="16" height="46" rx="8" fill="#0F172A" stroke="#22D3EE" stroke-width="2.5" filter="url(#neonCyan)"/>
+                                    <rect x="214" y="98" width="16" height="46" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2.5" filter="url(#neonCyan)"/>
+                                    <!-- Kính thông minh AR phát sáng -->
+                                    <rect x="122" y="104" width="92" height="26" rx="7" fill="url(#visorGrad)" stroke="#E0F2FE" stroke-width="1.5" filter="url(#neonCyan)"/>
+                                    <line x1="132" y1="114" x2="165" y2="114" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                                    <!-- Bàn tay năng lượng xanh tương tác mạch -->
+                                    <circle cx="265" cy="275" r="24" fill="#0284C7" fill-opacity="0.45" stroke="#38BDF8" stroke-width="2" filter="url(#neonCyan)"/>
+                                    <path d="M210 265 L260 275" stroke="#CBD5E1" stroke-width="18" stroke-linecap="round"/>
+                                </g>
+
+                                <!-- Thanh trạng thái HUD dưới cùng -->
+                                <rect x="24" y="425" width="752" height="52" rx="12" fill="#0F172A" fill-opacity="0.88" stroke="#1E3A8A" stroke-width="1.5"/>
+                                <circle cx="48" cy="451" r="6" fill="#22D3EE" filter="url(#neonCyan)"/>
+                                <text x="66" y="447" fill="#E0F2FE" font-family="monospace" font-size="13" font-weight="bold">ENGI-AI NEURAL LAB // MULTI-CRITERIA EVALUATION ENGINE</text>
+                                <text x="66" y="465" fill="#7DD3FC" font-family="monospace" font-size="11">INPUT: EMBEDDED • DATASHEET • CIRCUIT MATH  |  OUTPUT: WEIGHTED SCORE ∑(Wi × Si)</text>
+                            </svg>
+                        </div>
+
+                        <!-- Phần tóm tắt Pipeline 4 bước gọn gàng bên dưới ảnh -->
+                        <div class="p-5 bg-slate-900/95 text-slate-200 space-y-3">
+                            <div class="flex items-center justify-between text-xs font-mono">
+                                <span class="text-sky-400 font-semibold">PIPELINE KIẾN TRÚC ĐÁNH GIÁ</span>
+                                <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-400/30">∑W = 100%</span>
+                            </div>
+                            <div class="grid grid-cols-4 gap-2 text-center font-mono text-[11px]">
+                                <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
+                                    <div class="text-sky-400 font-bold">01. INPUT</div>
+                                    <div class="text-slate-300 text-[10px] mt-0.5">4 Tác vụ</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-blue-950/90 border border-blue-500/40">
+                                    <div class="text-blue-300 font-bold">02. C1–C5</div>
+                                    <div class="text-slate-300 text-[10px] mt-0.5">Trọng số W<sub>i</sub></div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-slate-800/90 border border-slate-700">
+                                    <div class="text-cyan-400 font-bold">03. SCORE</div>
+                                    <div class="text-slate-300 text-[10px] mt-0.5">6 Công cụ</div>
+                                </div>
+                                <div class="p-2 rounded-lg bg-emerald-950/80 border border-emerald-500/40">
+                                    <div class="text-emerald-400 font-bold">04. TOP 1</div>
+                                    <div class="text-slate-300 text-[10px] mt-0.5">Tối ưu hóa</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Thẻ chỉ số nổi bật (giống 4 ô thông số Hero của V-Drive SoC) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mt-12 sm:mt-16">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover">
+                    <div class="text-xs font-mono font-semibold uppercase tracking-wider text-blue-600 mb-1">Đối tượng khảo sát</div>
+                    <div class="text-2xl font-extrabold text-slate-900">6 Công cụ AI</div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                        ChatGPT, Claude, Copilot, Perplexity, Cursor, NotebookLM
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover">
+                    <div class="text-xs font-mono font-semibold uppercase tracking-wider text-sky-600 mb-1">Khung đánh giá</div>
+                    <div class="text-2xl font-extrabold text-slate-900">5 Tiêu chí (C1–C5)</div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                        Độ chính xác, Ngữ cảnh kỹ thuật, Tốc độ, Chi phí, Trích dẫn
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover">
+                    <div class="text-xs font-mono font-semibold uppercase tracking-wider text-indigo-600 mb-1">Bộ kiểm thử</div>
+                    <div class="text-2xl font-extrabold text-slate-900">4 Bài test chuẩn</div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                        Nhúng/C++, Datasheet, Toán mạch, Học thuật
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover">
+                    <div class="text-xs font-mono font-semibold uppercase tracking-wider text-emerald-600 mb-1">Cơ chế thích ứng</div>
+                    <div class="text-2xl font-extrabold text-slate-900">Trọng số động</div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
+                        Tối ưu theo từng nhóm tác vụ chuyên ngành kỹ thuật
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. PHẦN 1: TIÊU CHÍ ĐÁNH GIÁ (01 - 06) ==================== -->
+    <section id="tieu-chi" class="py-16 sm:py-24 bg-white border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-12">
+                <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-blue-600 mb-2">
+                    <span>// 01. EVALUATION FRAMEWORK</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Khung Tiêu chí Đánh giá Chuyên biệt (C1–C5 & Chi phí)
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg mt-3 leading-relaxed">
+                    Thay vì đánh giá chung chung theo cảm tính, mô hình phân tách năng lực của AI thành 6 trụ cột đo lường sát với thực tế học tập và đồ án của sinh viên kỹ thuật.
+                </p>
+            </div>
+
+            <!-- Lưới 6 thẻ đánh số 01 đến 06 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Card 01 -->
+                <div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-6 sm:p-7 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-blue-600 text-white">01</span>
+                            <span class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">Tiêu chí C1</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">
+                            Độ chính xác Kỹ thuật & Mã nguồn
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Kiểm chứng khả năng sinh mã C/C++, Arduino, ESP32, không bịa hàm thư viện và giải đúng bài toán mạch điện tử.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Chỉ số: Compile & Logic Pass</span>
+                        <span class="text-blue-600 font-semibold">Thang 10.0</span>
+                    </div>
+                </div>
+
+                <!-- Card 02 -->
+                <div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-6 sm:p-7 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-blue-600 text-white">02</span>
+                            <span class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">Tiêu chí C2</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">
+                            Phân tích Tài liệu & Datasheet
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Đánh giá khả năng đọc hiểu file PDF kỹ thuật dài, trích xuất thông số chân linh kiện (Pinout) và sơ đồ khối.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Chỉ số: Context Window & Extraction</span>
+                        <span class="text-blue-600 font-semibold">Thang 10.0</span>
+                    </div>
+                </div>
+
+                <!-- Card 03 -->
+                <div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-6 sm:p-7 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-blue-600 text-white">03</span>
+                            <span class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">Tiêu chí C3</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">
+                            Lập luận Toán học & Mô phỏng
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Khả năng giải tích, tính toán thông số linh kiện bán dẫn, mạch BJT/Zener và hỗ trợ kiểm chứng trên Multisim/Tinkercad.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Chỉ số: Step-by-step Reasoning</span>
+                        <span class="text-blue-600 font-semibold">Thang 10.0</span>
+                    </div>
+                </div>
+
+                <!-- Card 04 -->
+                <div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-6 sm:p-7 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-sky-600 text-white">04</span>
+                            <span class="font-mono text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">Tiêu chí C4</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">
+                            Độ tin cậy & Trích dẫn Học thuật
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Hạn chế ảo giác (hallucination), cung cấp nguồn tham khảo xác thực cho báo cáo nghiên cứu và slide thuyết trình.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Chỉ số: Citation Grounding</span>
+                        <span class="text-sky-600 font-semibold">Thang 10.0</span>
+                    </div>
+                </div>
+
+                <!-- Card 05 -->
+                <div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-6 sm:p-7 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-sky-600 text-white">05</span>
+                            <span class="font-mono text-xs font-semibold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-md border border-sky-200">Tiêu chí C5</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">
+                            Tích hợp Quy trình Lập trình
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Mức độ hỗ trợ trực tiếp trong IDE (VS Code, NetBeans, Eclipse), gợi ý code và sửa lỗi theo ngữ cảnh toàn dự án.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Chỉ số: IDE & Multi-file Sync</span>
+                        <span class="text-sky-600 font-semibold">Thang 10.0</span>
+                    </div>
+                </div>
+
+                <!-- Card 06 -->
+                <div class="rounded-2xl bg-slate-50/70 border border-slate-200 p-6 sm:p-7 card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <span class="font-mono text-sm font-bold px-3 py-1 rounded-lg bg-slate-800 text-white">06</span>
+                            <span class="font-mono text-xs font-semibold text-slate-700 bg-slate-200/70 px-2.5 py-1 rounded-md">Hệ số Thực tiễn</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-900 mb-2.5">
+                            Chi phí & Khả năng Tiếp cận Sinh viên
+                        </h3>
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                            Đánh giá gói miễn phí, gói giáo dục (GitHub Student Pack) và giới hạn lượt dùng thực tế cho sinh viên.
+                        </p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-200/70 flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Chỉ số: Free Tier & Edu Pack</span>
+                        <span class="text-slate-700 font-semibold">Tham chiếu</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BỘ 3 HÌNH MINH HỌA SCI-FI PHÒNG LAB & MẠNG TRI THỨC AI (PHONG CÁCH ẢNH MẪU) -->
+            <div class="mt-14 pt-12 border-t border-slate-200/80">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <span class="font-mono text-xs font-bold uppercase tracking-widest text-sky-600">// VISUALIZED WORKFLOWS</span>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">
+                            Trực quan hóa Tương tác Giữa Kỹ sư & Hệ sinh thái AI
+                        </h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 max-w-md">
+                        Minh họa 3 kịch bản cốt lõi khi sinh viên kỹ thuật kết hợp AI vào thí nghiệm phần cứng, phân tích hệ thống và kiểm chứng học thuật.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Minh họa 1: Phòng thí nghiệm phần cứng & vi mạch phát sáng (Cảm hứng từ ảnh 1) -->
+                    <div class="group rounded-2xl bg-slate-950 border border-slate-800 hover:border-sky-400/60 overflow-hidden shadow-lg transition-all duration-300">
+                        <div class="relative aspect-video w-full overflow-hidden bg-[#030A18]">
+                            <svg viewBox="0 0 640 360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="card1Glow" cx="55%" cy="50%" r="55%">
+                                        <stop offset="0%" stop-color="#0284C7" stop-opacity="0.45"/>
+                                        <stop offset="60%" stop-color="#0F172A" stop-opacity="0.2"/>
+                                        <stop offset="100%" stop-color="#020617" stop-opacity="0.95"/>
+                                    </radialGradient>
+                                    <filter id="glow1" x="-25%" y="-25%" width="150%" height="150%">
+                                        <feGaussianBlur stdDeviation="4" result="b"/>
+                                        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                    </filter>
+                                </defs>
+                                <rect width="640" height="360" fill="url(#card1Glow)"/>
+                                <!-- Thiết bị phòng thí nghiệm bên trái -->
+                                <g stroke="#38BDF8" stroke-opacity="0.35" fill="#0F172A">
+                                    <rect x="28" y="65" width="145" height="215" rx="8"/>
+                                    <rect x="44" y="85" width="112" height="65" rx="4" fill="#082F49"/>
+                                    <path d="M50 118 Q70 90, 90 118 T130 118 T150 118" fill="none" stroke="#22D3EE" stroke-width="2" filter="url(#glow1)"/>
+                                    <line x1="20" y1="280" x2="620" y2="280" stroke-width="2"/>
+                                </g>
+                                <!-- Kỹ sư đeo tai nghe công nghệ kiểm tra module mạch phát sáng -->
+                                <g transform="translate(275, 42)">
+                                    <path d="M60 238 C60 165, 95 145, 150 145 C205 145, 240 165, 240 238 Z" fill="#E2E8F0"/>
+                                    <circle cx="150" cy="92" r="46" fill="#CBD5E1"/>
+                                    <!-- Tai nghe phát sáng xanh lá/cyan như ảnh 1 -->
+                                    <path d="M104 88 C104 42, 196 42, 196 88" fill="none" stroke="#94A3B8" stroke-width="8"/>
+                                    <rect x="94" y="72" width="18" height="42" rx="9" fill="#0F172A" stroke="#4ADE80" stroke-width="3" filter="url(#glow1)"/>
+                                    <rect x="188" y="72" width="18" height="42" rx="9" fill="#0F172A" stroke="#22D3EE" stroke-width="3" filter="url(#glow1)"/>
+                                    <!-- Găng tay năng lượng xanh cầm linh kiện phát sáng đỏ/xanh -->
+                                    <circle cx="42" cy="192" r="18" fill="#0EA5E9" fill-opacity="0.6" stroke="#7DD3FC" stroke-width="2" filter="url(#glow1)"/>
+                                    <circle cx="115" cy="212" r="18" fill="#0EA5E9" fill-opacity="0.6" stroke="#7DD3FC" stroke-width="2" filter="url(#glow1)"/>
+                                    <path d="M45 195 Q80 160, 112 210" fill="none" stroke="#F43F5E" stroke-width="6" stroke-linecap="round" filter="url(#glow1)"/>
+                                    <path d="M45 195 Q80 175, 112 210" fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" filter="url(#glow1)"/>
+                                </g>
+                                <text x="24" y="330" fill="#7DD3FC" font-family="monospace" font-size="12" font-weight="bold">LAB-01 // HARDWARE &amp; EMBEDDED CODE VERIFICATION</text>
+                            </svg>
+                        </div>
+                        <div class="p-5 bg-slate-900 text-white">
+                            <div class="text-xs font-mono text-sky-400 font-semibold mb-1">01 • THÍ NGHIỆM PHẦN CỨNG &amp; NHÚNG</div>
+                            <h4 class="font-bold text-base text-white">Kiểm chứng Firmware &amp; Vi mạch Trực quan</h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                AI hỗ trợ sinh mã điều khiển vi điều khiển ESP32/STM32, rà soát thanh ghi và đối chiếu trực tiếp với phần cứng thực tế.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Minh họa 2: Robot chiến lược AI & mạng lưới nút thông tin Hologram (Cảm hứng từ ảnh 2) -->
+                    <div class="group rounded-2xl bg-slate-950 border border-slate-800 hover:border-blue-400/60 overflow-hidden shadow-lg transition-all duration-300">
+                        <div class="relative aspect-video w-full overflow-hidden bg-[#040D21]">
+                            <svg viewBox="0 0 640 360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="card2Glow" cx="62%" cy="48%" r="55%">
+                                        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35"/>
+                                        <stop offset="65%" stop-color="#1E3A8A" stop-opacity="0.18"/>
+                                        <stop offset="100%" stop-color="#020617" stop-opacity="0.95"/>
+                                    </radialGradient>
+                                    <filter id="glow2" x="-25%" y="-25%" width="150%" height="150%">
+                                        <feGaussianBlur stdDeviation="3.5" result="b"/>
+                                        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                    </filter>
+                                </defs>
+                                <rect width="640" height="360" fill="url(#card2Glow)"/>
+                                <!-- Hình khối Humanoid AI suy luận bên trái -->
+                                <g transform="translate(38, 28)">
+                                    <path d="M35 302 C35 215, 72 190, 130 190 C188 190, 225 215, 225 302 Z" fill="#CBD5E1"/>
+                                    <circle cx="130" cy="110" r="52" fill="#E2E8F0"/>
+                                    <!-- Kính AR trong suốt phát sáng xanh -->
+                                    <rect x="86" y="92" width="92" height="24" rx="6" fill="#38BDF8" fill-opacity="0.45" stroke="#BAE6FD" stroke-width="2" filter="url(#glow2)"/>
+                                    <!-- Khớp vai cơ khí -->
+                                    <circle cx="52" cy="235" r="24" fill="#334155" stroke="#94A3B8" stroke-width="3"/>
+                                    <!-- Cánh tay chống cằm suy luận -->
+                                    <path d="M168 295 L155 178" stroke="#F8FAFC" stroke-width="22" stroke-linecap="round"/>
+                                    <rect x="138" y="156" width="32" height="26" rx="6" fill="#94A3B8" stroke="#38BDF8" stroke-width="1.5"/>
+                                </g>
+                                <!-- Mạng lưới các node tròn kết nối như ảnh 2 -->
+                                <g stroke="#7DD3FC" stroke-opacity="0.6" stroke-width="1.6" filter="url(#glow2)">
+                                    <line x1="275" y1="95" x2="380" y2="65"/>
+                                    <line x1="275" y1="95" x2="365" y2="165"/>
+                                    <line x1="380" y1="65" x2="495" y2="95"/>
+                                    <line x1="365" y1="165" x2="495" y2="95"/>
+                                    <line x1="365" y1="165" x2="475" y2="235"/>
+                                    <line x1="285" y1="225" x2="365" y2="165"/>
+                                    <line x1="495" y1="95" x2="575" y2="165"/>
+                                    <line x1="475" y1="235" x2="575" y2="165"/>
+                                </g>
+                                <g filter="url(#glow2)">
+                                    <circle cx="275" cy="95" r="24" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="275" y="100" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="11" font-weight="bold">GPT</text>
+                                    <circle cx="380" cy="65" r="22" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="380" y="70" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10" font-weight="bold">CLAUDE</text>
+                                    <circle cx="495" cy="95" r="24" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="495" y="100" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10" font-weight="bold">CURSOR</text>
+                                    <circle cx="365" cy="165" r="30" fill="#0284C7" fill-opacity="0.7" stroke="#BAE6FD" stroke-width="2.5"/>
+                                    <text x="365" y="169" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="bold">MATRIX</text>
+                                    <circle cx="285" cy="225" r="21" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="285" y="230" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10" font-weight="bold">PPLX</text>
+                                    <circle cx="475" cy="235" r="23" fill="#0C4A6E" stroke="#38BDF8" stroke-width="2"/>
+                                    <text x="475" y="240" text-anchor="middle" fill="#E0F2FE" font-family="monospace" font-size="10" font-weight="bold">NBLM</text>
+                                    <circle cx="575" cy="165" r="22" fill="#065F46" stroke="#34D399" stroke-width="2"/>
+                                    <text x="575" y="170" text-anchor="middle" fill="#A7F3D0" font-family="monospace" font-size="10" font-weight="bold">RANK</text>
+                                </g>
+                                <text x="24" y="336" fill="#7DD3FC" font-family="monospace" font-size="12" font-weight="bold">LAB-02 // NEURAL DECISION GRAPH &amp; TOOL MAPPING</text>
+                            </svg>
+                        </div>
+                        <div class="p-5 bg-slate-900 text-white">
+                            <div class="text-xs font-mono text-blue-400 font-semibold mb-1">02 • MẠNG LƯỚI ĐÁNH GIÁ ĐA CHIỀU</div>
+                            <h4 class="font-bold text-base text-white">Ánh xạ Tác vụ tới Công cụ AI Tối ưu</h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                Kết nối dữ liệu năng lực của 6 nền tảng AI với hệ trọng số động C1–C5 để loại bỏ lựa chọn cảm tính.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Minh họa 3: Phân tích Datasheet PDF & Mô phỏng mạch điện tử -->
+                    <div class="group rounded-2xl bg-slate-950 border border-slate-800 hover:border-cyan-400/60 overflow-hidden shadow-lg transition-all duration-300">
+                        <div class="relative aspect-video w-full overflow-hidden bg-[#030B1C]">
+                            <svg viewBox="0 0 640 360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="card3Glow" cx="50%" cy="50%" r="55%">
+                                        <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.35"/>
+                                        <stop offset="100%" stop-color="#020617" stop-opacity="0.96"/>
+                                    </radialGradient>
+                                    <filter id="glow3" x="-25%" y="-25%" width="150%" height="150%">
+                                        <feGaussianBlur stdDeviation="3.5" result="b"/>
+                                        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                                    </filter>
+                                </defs>
+                                <rect width="640" height="360" fill="url(#card3Glow)"/>
+                                <!-- Màn hình Hologram trung tâm: Vi mạch & Datasheet -->
+                                <rect x="55" y="42" width="245" height="225" rx="14" fill="#082F49" fill-opacity="0.65" stroke="#22D3EE" stroke-width="2" filter="url(#glow3)"/>
+                                <!-- Biểu tượng Chip bán dẫn phát sáng -->
+                                <rect x="132" y="95" width="90" height="90" rx="10" fill="#0F172A" stroke="#38BDF8" stroke-width="2.5"/>
+                                <rect x="150" y="113" width="54" height="54" rx="4" fill="#0284C7" fill-opacity="0.5" stroke="#7DD3FC" stroke-width="1.5"/>
+                                <text x="177" y="144" text-anchor="middle" fill="#FFFFFF" font-family="monospace" font-size="11" font-weight="bold">SoC/IC</text>
+                                <!-- Chân IC -->
+                                <g stroke="#38BDF8" stroke-width="2.5">
+                                    <line x1="115" y1="115" x2="132" y2="115"/><line x1="115" y1="140" x2="132" y2="140"/><line x1="115" y1="165" x2="132" y2="165"/>
+                                    <line x1="222" y1="115" x2="239" y2="115"/><line x1="222" y1="140" x2="239" y2="140"/><line x1="222" y1="165" x2="239" y2="165"/>
+                                </g>
+                                <text x="177" y="218" text-anchor="middle" fill="#BAE6FD" font-family="monospace" font-size="11">PINOUT &amp; REGISTER MAP</text>
+                                <text x="177" y="238" text-anchor="middle" fill="#34D399" font-family="monospace" font-size="11">ACCURACY: 94.0%</text>
+
+                                <!-- Màn hình Hologram bên phải: Dạng sóng mạch & Trích dẫn -->
+                                <rect x="335" y="42" width="250" height="105" rx="12" fill="#0F172A" fill-opacity="0.8" stroke="#38BDF8" stroke-width="1.8"/>
+                                <path d="M355 98 L385 98 L385 68 L425 68 L425 122 L465 122 L465 68 L505 68 L505 98 L560 98" fill="none" stroke="#22D3EE" stroke-width="2.5" filter="url(#glow3)"/>
+                                <text x="355" y="136" fill="#7DD3FC" font-family="monospace" font-size="10">PWM / BJT WAVEFORM ANALYSIS</text>
+
+                                <rect x="335" y="162" width="250" height="105" rx="12" fill="#0F172A" fill-opacity="0.8" stroke="#34D399" stroke-width="1.8"/>
+                                <text x="355" y="190" fill="#6EE7B7" font-family="monospace" font-size="11" font-weight="bold">[IEEE / DATASHEET CITATION]</text>
+                                <line x1="355" y1="206" x2="555" y2="206" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.6"/>
+                                <line x1="355" y1="222" x2="520" y2="222" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.4"/>
+                                <line x1="355" y1="238" x2="490" y2="238" stroke="#34D399" stroke-width="2" stroke-opacity="0.6"/>
+
+                                <text x="24" y="330" fill="#67E8F9" font-family="monospace" font-size="12" font-weight="bold">LAB-03 // DATASHEET EXTRACTION &amp; CIRCUIT SIMULATION</text>
+                            </svg>
+                        </div>
+                        <div class="p-5 bg-slate-900 text-white">
+                            <div class="text-xs font-mono text-cyan-400 font-semibold mb-1">03 • DATASHEET &amp; PHÂN TÍCH MẠCH</div>
+                            <h4 class="font-bold text-base text-white">Trích xuất Thông số IC &amp; Kiểm chứng Nguồn</h4>
+                            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                                Tự động đọc hiểu tài liệu kỹ thuật PDF hàng trăm trang, phân tích dạng sóng mạch và gắn trích dẫn học thuật chuẩn xác.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. PHẦN 4: LỘ TRÌNH NGHIÊN CỨU (3 GIAI ĐOẠN) ==================== -->
+    <section id="lo-trinh" class="py-16 sm:py-24 bg-slate-50 border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mb-12">
+                <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-blue-600 mb-2">
+                    <span>// 04. RESEARCH ROADMAP</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Lộ trình Triển khai Nghiên cứu Khoa học
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg mt-3 leading-relaxed">
+                    Kế hoạch thực hiện đề tài được chia thành 3 giai đoạn khoa học, đảm bảo tính khách quan từ khảo sát thực tế đến xây dựng công cụ hỗ trợ sinh viên.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Giai đoạn 1 -->
+                <div class="rounded-2xl bg-white border border-emerald-200 p-6 sm:p-7 shadow-sm relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                            ✓ Đã hoàn thành
+                        </span>
+                        <span class="font-mono text-sm font-bold text-slate-400">PHASE 01</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">
+                        Khảo sát Nhu cầu & Xây dựng Khung tiêu chí C1–C5
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                        Thu thập dữ liệu thói quen sử dụng AI của sinh viên khối ngành kỹ thuật; xác định 4 nhóm tác vụ cốt lõi và thiết lập 5 tiêu chí đo lường C1–C5.
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
+                        <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Phân loại 6 công cụ AI phổ biến nhất</li>
+                        <li class="flex items-center gap-2"><span class="text-emerald-600 font-bold">✓</span> Chuẩn hóa thang đo và định nghĩa chỉ số</li>
+                    </ul>
+                </div>
+
+                <!-- Giai đoạn 2 -->
+                <div class="rounded-2xl bg-white border-2 border-blue-600 p-6 sm:p-7 shadow-md shadow-blue-600/5 relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-3 py-1 rounded-full border border-blue-200 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+                            Đang triển khai
+                        </span>
+                        <span class="font-mono text-sm font-bold text-blue-600">PHASE 02</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">
+                        Thực nghiệm Chấm điểm & Chuẩn hóa Trọng số
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                        Thực nghiệm chấm điểm 6 công cụ AI trên 4 bộ bài test kỹ thuật (Nhúng C++, Datasheet, Toán mạch, Trích dẫn) và chuẩn hóa ma trận trọng số động.
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
+                        <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">●</span> Kiểm chứng chéo kết quả mô phỏng mạch</li>
+                        <li class="flex items-center gap-2"><span class="text-blue-600 font-bold">●</span> Hiệu chỉnh hệ số trọng số theo tác vụ</li>
+                    </ul>
+                </div>
+
+                <!-- Giai đoạn 3 -->
+                <div class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 shadow-sm relative">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="font-mono text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                            Hoàn thiện
+                        </span>
+                        <span class="font-mono text-sm font-bold text-slate-400">PHASE 03</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 mb-2.5">
+                        Xây dựng Web Khuyến nghị & Báo cáo NCKH
+                    </h3>
+                    <p class="text-sm text-slate-600 leading-relaxed mb-4">
+                        Đóng gói mô hình thành công cụ web tra cứu trực tuyến giúp sinh viên lựa chọn AI nhanh chóng và hoàn thiện toàn văn báo cáo khoa học.
+                    </p>
+                    <ul class="space-y-2 text-xs text-slate-600 border-t border-slate-100 pt-4">
+                        <li class="flex items-center gap-2"><span class="text-slate-400 font-bold">○</span> Triển khai giao diện Bộ chọn AI tương tác</li>
+                        <li class="flex items-center gap-2"><span class="text-slate-400 font-bold">○</span> Nghiệm thu đề tài & Chia sẻ cộng đồng VKU</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. PHẦN 5: ĐỘI NGŨ THỰC HIỆN ==================== -->
+    <section id="doi-ngu" class="py-16 sm:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header phần Đội ngũ (theo phong cách V-Drive SoC) -->
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <div class="inline-flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-widest text-blue-600 mb-2">
+                    <span>// 05. RESEARCH TEAM</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Đội ngũ Thực hiện Đề tài
+                </h2>
+                <p class="text-sm sm:text-base font-semibold text-blue-700 mt-3">
+                    Nhóm Sinh viên Nghiên cứu — Khoa Kỹ thuật Máy tính và Điện tử
+                </p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    Trường Đại học Công nghệ Thông tin và Truyền thông Việt – Hàn (VKU), Đại học Đà Nẵng
+                </p>
+            </div>
+
+            <!-- 3 Thẻ thành viên hiện có -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- Thành viên 1: HỒ MẠNH QUÂN -->
+                <div class="rounded-2xl bg-slate-50/80 border border-slate-200 p-7 text-center card-hover">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 text-white font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-blue-600/20">
+                        HQ
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 tracking-tight uppercase">
+                        HỒ MẠNH QUÂN
+                    </h3>
+                    <div class="inline-block mt-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 font-mono text-xs font-semibold">
+                        MSSV: 26IC027
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-3 font-medium">
+                        Ngành Kỹ thuật Vi mạch Bán dẫn
+                    </p>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Khoa Kỹ thuật Máy tính & Điện tử • VKU
+                    </p>
+                </div>
+
+                <!-- Thành viên 2: VÕ UY BẢO -->
+                <div class="rounded-2xl bg-slate-50/80 border border-slate-200 p-7 text-center card-hover">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-700 text-white font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-slate-900/15">
+                        UB
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 tracking-tight uppercase">
+                        VÕ UY BẢO
+                    </h3>
+                    <div class="inline-block mt-2 px-3 py-1 rounded-full bg-slate-200/70 text-slate-700 font-mono text-xs font-semibold">
+                        Thành viên Nghiên cứu
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-3 font-medium">
+                        Thành viên nhóm nghiên cứu • VKU
+                    </p>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Khoa Kỹ thuật Máy tính & Điện tử • VKU
+                    </p>
+                </div>
+
+                <!-- Thành viên 3: LÊ PHÚ NGHĨA -->
+                <div class="rounded-2xl bg-slate-50/80 border border-slate-200 p-7 text-center card-hover">
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-sky-600 to-cyan-500 text-white font-extrabold text-xl flex items-center justify-center mx-auto mb-4 shadow-md shadow-sky-600/20">
+                        PN
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 tracking-tight uppercase">
+                        LÊ PHÚ NGHĨA
+                    </h3>
+                    <div class="inline-block mt-2 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 font-mono text-xs font-semibold">
+                        Thành viên Nghiên cứu
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 mt-3 font-medium">
+                        Thành viên nhóm nghiên cứu • VKU
+                    </p>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Khoa Kỹ thuật Máy tính & Điện tử • VKU
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-slate-800">
+                <div class="max-w-xl">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-mono font-bold text-sm">AI</span>
+                        <span class="text-lg font-extrabold text-white tracking-tight">EngiAI <span class="text-sky-400">Eval</span></span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Đề tài: <strong class="text-slate-200">Nghiên cứu Mô hình Đánh giá và Lựa chọn Công cụ Hỗ trợ Học tập / Làm việc AI cho Sinh viên Kỹ thuật</strong>.
+                    </p>
+                </div>
+
+                <!-- Liên kết nhanh -->
+                <div class="flex flex-wrap gap-5 text-sm font-medium text-slate-400">
+                    <a href="#tieu-chi" class="hover:text-white transition-colors">Tiêu chí</a>
+                    <a href="#mo-hinh" class="hover:text-white transition-colors">Mô hình</a>
+                    <a href="#bo-chon-ai" class="hover:text-white transition-colors">Bộ chọn AI</a>
+                    <a href="#thu-nghiem" class="hover:text-white transition-colors">Thử nghiệm</a>
+                    <a href="#lo-trinh" class="hover:text-white transition-colors">Lộ trình</a>
+                    <a href="#doi-ngu" class="hover:text-white transition-colors">Đội ngũ</a>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <div>
+                    © 2026 EngiAI Eval Research Group • Khoa Kỹ thuật Máy tính và Điện tử (VKU), Đà Nẵng.
+                </div>
+                <div class="font-mono text-slate-400">
+                    Hồ Mạnh Quân • Võ Uy Bảo • Lê Phú Nghĩa
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT INTERACTIVE ENGINE ==================== -->
+    <script>
+        // 1. Dữ liệu điểm chuẩn thô (Thang 10.0) của 6 công cụ AI trên 5 tiêu chí C1-C5
+        const aiTools = [
+            {
+                id: 'cursor',
+                name: 'Cursor AI',
+                badge: 'IDE Native',
+                studentPlan: 'Miễn phí 1 năm (Student Email)',
+                scores: { C1: 9.2, C2: 7.8, C3: 7.7, C4: 6.8, C5: 9.7 },
+                notes: {
+                    embedded: 'Xuất sắc khi lập trình nhúng C/C++, ESP32 và Java nhiều file nhờ khả năng hiểu toàn bộ codebase trong IDE.',
+                    datasheet: 'Hỗ trợ đọc file tài liệu trong thư mục code, nhưng không chuyên sâu bằng các công cụ phân tích PDF dài.',
+                    math: 'Giải thích thuật toán tốt, nhưng cần kiểm tra lại các bước biến đổi giải tích mạch điện tử phức tạp.',
+                    academic: 'Không thiết kế để tìm kiếm trích dẫn học thuật; chủ yếu phục vụ viết mã nguồn và tài liệu kỹ thuật.'
+                }
+            },
+            {
+                id: 'claude',
+                name: 'Claude (Sonnet)',
+                badge: 'Deep Context',
+                studentPlan: 'Gói Free / Pro',
+                scores: { C1: 9.3, C2: 9.2, C3: 8.9, C4: 8.4, C5: 8.5 },
+                notes: {
+                    embedded: 'Sinh mã C/C++ sạch, ít bịa hàm thư viện vi điều khiển và giải thích rõ cấu trúc thanh ghi, ngắt cứng.',
+                    datasheet: 'Cửa sổ ngữ cảnh lớn giúp đọc hiểu datasheet PDF hàng chục trang và tóm tắt sơ đồ chân (Pinout) cực chuẩn.',
+                    math: 'Lập luận mạch điện tử BJT, Op-Amp và phương trình vi phân mạch RLC mạch lạc, dễ theo dõi từng bước.',
+                    academic: 'Văn phong học thuật tự nhiên, cấu trúc báo cáo rõ ràng, nhưng vẫn cần kết hợp công cụ tra cứu nguồn thực.'
+                }
+            },
+            {
+                id: 'chatgpt',
+                name: 'ChatGPT (GPT-4o / o3-mini)',
+                badge: 'All-Rounder',
+                studentPlan: 'Gói Free / Plus',
+                scores: { C1: 8.9, C2: 8.5, C3: 9.2, C4: 8.2, C5: 7.6 },
+                notes: {
+                    embedded: 'Hỗ trợ tốt từ ý tưởng thuật toán đến viết code Arduino/C++, phù hợp khi cần gỡ lỗi nhanh qua hội thoại.',
+                    datasheet: 'Tải lên file PDF datasheet và đặt câu hỏi tra cứu thông số điện áp, dòng tiêu thụ nhanh chóng.',
+                    math: 'Dẫn đầu về suy luận toán giải tích, đại số tuyến tính và tính toán thông số mạch điện tử với độ chính xác cao.',
+                    academic: 'Lên dàn ý báo cáo nghiên cứu và nội dung slide thuyết trình nhanh, hỗ trợ tìm kiếm web trực tiếp.'
+                }
+            },
+            {
+                id: 'copilot',
+                name: 'GitHub Copilot',
+                badge: 'GitHub Edu',
+                studentPlan: 'Miễn phí (GitHub Student Pack)',
+                scores: { C1: 8.8, C2: 7.2, C3: 7.4, C4: 6.5, C5: 9.4 },
+                notes: {
+                    embedded: 'Hoàn toàn miễn phí với gói GitHub Student; gợi ý dòng lệnh C/C++/Java cực nhanh ngay khi đang gõ trong VS Code.',
+                    datasheet: 'Hạn chế khi phân tích trực tiếp file datasheet PDF dài bên ngoài môi trường lập trình.',
+                    math: 'Phù hợp viết script Python/MATLAB tính toán mô phỏng hơn là giải bài tập tự luận từng bước.',
+                    academic: 'Chỉ hỗ trợ viết README hoặc bình luận mã nguồn, không phù hợp làm báo cáo nghiên cứu khoa học.'
+                }
+            },
+            {
+                id: 'perplexity',
+                name: 'Perplexity AI',
+                badge: 'Verified Search',
+                studentPlan: 'Gói Free / Giảm giá Edu Pro',
+                scores: { C1: 7.6, C2: 8.3, C3: 7.9, C4: 9.5, C5: 6.2 },
+                notes: {
+                    embedded: 'Hữu ích khi tra cứu lỗi biên dịch mới hoặc tìm thư viện mã nguồn mở trên GitHub kèm đường dẫn gốc.',
+                    datasheet: 'Tìm nhanh datasheet chính hãng từ nhà sản xuất (TI, STMicroelectronics, Espressif) kèm trích dẫn.',
+                    math: 'Cung cấp công thức chuẩn từ tài liệu kỹ thuật, nhưng không mạnh bằng mô hình suy luận chuyên sâu.',
+                    academic: 'Lựa chọn số 1 cho nghiên cứu học thuật nhờ mọi luận điểm đều gắn kèm nguồn trích dẫn xác thực, giảm ảo giác.'
+                }
+            },
+            {
+                id: 'notebooklm',
+                name: 'Google NotebookLM',
+                badge: 'Source Grounded',
+                studentPlan: 'Miễn phí hoàn toàn (Google)',
+                scores: { C1: 6.8, C2: 9.4, C3: 7.5, C4: 9.3, C5: 6.0 },
+                notes: {
+                    embedded: 'Không chuyên viết code, nhưng rất tốt để tổng hợp tài liệu hướng dẫn lập trình vi điều khiển của môn học.',
+                    datasheet: 'Vượt trội khi nạp cùng lúc nhiều file datasheet PDF và giáo trình để đối chiếu thông số mà không bịa thông tin.',
+                    math: 'Bám sát công thức có trong tài liệu giáo trình bạn tải lên, giúp ôn tập đúng chuẩn kiến thức trên lớp.',
+                    academic: 'Cực kỳ hiệu quả để tổng hợp hàng chục bài báo PDF, trích xuất dẫn chứng chính xác từng trang cho báo cáo.'
+                }
+            }
+        ];
+
+        // 2. Cấu hình 4 nhóm tác vụ & Ma trận trọng số động C1-C5 (Tổng = 100%)
+        const taskConfigs = {
+            embedded: {
+                label: 'Nhúng & C++/Java',
+                description: 'Ưu tiên cao nhất cho độ chính xác mã nguồn (C1: 35%) và mức độ tích hợp trực tiếp trong IDE (C5: 35%).',
+                weights: { C1: 35, C2: 10, C3: 15, C4: 5, C5: 35 },
+                criteriaLabels: {
+                    C1: 'C1 • Độ chính xác Kỹ thuật & Mã nguồn',
+                    C2: 'C2 • Phân tích Tài liệu & Datasheet',
+                    C3: 'C3 • Lập luận Toán học & Mô phỏng',
+                    C4: 'C4 • Độ tin cậy & Trích dẫn Học thuật',
+                    C5: 'C5 • Tích hợp Quy trình Lập trình IDE'
+                }
+            },
+            datasheet: {
+                label: 'Đọc hiểu Datasheet',
+                description: 'Tập trung tối đa vào khả năng xử lý tài liệu kỹ thuật dài (C2: 45%) và độ tin cậy thông số trích xuất (C4: 25%).',
+                weights: { C1: 15, C2: 45, C3: 10, C4: 25, C5: 5 },
+                criteriaLabels: {
+                    C1: 'C1 • Độ chính xác Kỹ thuật & Mã nguồn',
+                    C2: 'C2 • Phân tích Tài liệu & Datasheet',
+                    C3: 'C3 • Lập luận Toán học & Mô phỏng',
+                    C4: 'C4 • Độ tin cậy & Trích dẫn Học thuật',
+                    C5: 'C5 • Tích hợp Quy trình Lập trình IDE'
+                }
+            },
+            math: {
+                label: 'Toán & Phân tích Mạch',
+                description: 'Đặt trọng tâm vào khả năng lập luận toán học, giải mạch bán dẫn (C3: 45%) và kiểm chứng kỹ thuật (C1: 30%).',
+                weights: { C1: 30, C2: 10, C3: 45, C4: 10, C5: 5 },
+                criteriaLabels: {
+                    C1: 'C1 • Độ chính xác Kỹ thuật & Mã nguồn',
+                    C2: 'C2 • Phân tích Tài liệu & Datasheet',
+                    C3: 'C3 • Lập luận Toán học & Mô phỏng',
+                    C4: 'C4 • Độ tin cậy & Trích dẫn Học thuật',
+                    C5: 'C5 • Tích hợp Quy trình Lập trình IDE'
+                }
+            },
+            academic: {
+                label: 'Báo cáo & Slide Học thuật',
+                description: 'Ưu tiên khả năng trích dẫn nguồn xác thực, chống ảo giác (C4: 45%) và tổng hợp tài liệu PDF (C2: 30%).',
+                weights: { C1: 10, C2: 30, C3: 10, C4: 45, C5: 5 },
+                criteriaLabels: {
+                    C1: 'C1 • Độ chính xác Kỹ thuật & Mã nguồn',
+                    C2: 'C2 • Phân tích Tài liệu & Datasheet',
+                    C3: 'C3 • Lập luận Toán học & Mô phỏng',
+                    C4: 'C4 • Độ tin cậy & Trích dẫn Học thuật',
+                    C5: 'C5 • Tích hợp Quy trình Lập trình IDE'
+                }
+            }
+        };
+
+        // 3. Hàm tính điểm có trọng số và cập nhật giao diện
+        function renderEvaluation(taskKey) {
+            const config = taskConfigs[taskKey];
+            const weights = config.weights;
+
+            // Cập nhật nhãn tác vụ và mô tả trọng số
+            document.getElementById('activeTaskLabel').textContent = config.label;
+            document.getElementById('weightDescription').textContent = config.description;
+
+            // Render thanh trọng số C1-C5
+            const weightsContainer = document.getElementById('weightsContainer');
+            weightsContainer.innerHTML = Object.keys(weights).map(cKey => {
+                const pct = weights[cKey];
+                return `
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-slate-700">${config.criteriaLabels[cKey]}</span>
+                            <span class="font-mono font-bold text-blue-600">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-blue-600 to-sky-400 rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Tính điểm tổng hợp có trọng số cho từng công cụ
+            const evaluated = aiTools.map(tool => {
+                const weightedScore = (
+                    tool.scores.C1 * weights.C1 +
+                    tool.scores.C2 * weights.C2 +
+                    tool.scores.C3 * weights.C3 +
+                    tool.scores.C4 * weights.C4 +
+                    tool.scores.C5 * weights.C5
+                ) / 100;
+
+                return {
+                    ...tool,
+                    finalScore: Number(weightedScore.toFixed(2))
+                };
+            }).sort((a, b) => b.finalScore - a.finalScore);
+
+            // Cập nhật thẻ Top 1 khuyến nghị
+            const top1 = evaluated[0];
+            const top2 = evaluated[1];
+            document.getElementById('topToolName').textContent = top1.name;
+            document.getElementById('topScoreBadge').textContent = `${top1.finalScore.toFixed(2)} / 10`;
+            document.getElementById('topToolTagline').textContent = `${top1.badge} • ${top1.studentPlan}`;
+            document.getElementById('topToolReason').textContent = top1.notes[taskKey];
+            document.getElementById('runnerUpTool').textContent = `${top2.name} (${top2.finalScore.toFixed(2)})`;
+
+            // Render bảng xếp hạng 6 công cụ
+            const rankingContainer = document.getElementById('rankingContainer');
+            rankingContainer.innerHTML = evaluated.map((tool, index) => {
+                const isFirst = index === 0;
+                const barWidth = Math.min(100, Math.round(tool.finalScore * 10));
+                return `
+                    <div class="p-4 rounded-xl border ${isFirst ? 'border-blue-300 bg-blue-50/40' : 'border-slate-200/80 bg-slate-50/40'} transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-7 h-7 rounded-lg font-mono text-xs font-extrabold flex items-center justify-center ${isFirst ? 'bg-blue-600 text-white' : 'bg-slate-200 text-slate-700'}">
+                                    #${index + 1}
+                                </span>
+                                <div>
+                                    <span class="font-bold text-slate-900 text-sm sm:text-base">${tool.name}</span>
+                                    <span class="ml-2 px-2 py-0.5 rounded text-[11px] font-mono bg-white border border-slate-200 text-slate-600">${tool.badge}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-slate-500 hidden sm:inline">${tool.studentPlan}</span>
+                                <span class="font-mono text-base font-extrabold ${isFirst ? 'text-blue-600' : 'text-slate-800'}">
+                                    ${tool.finalScore.toFixed(2)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Thanh tiến trình điểm số -->
+                        <div class="w-full h-2.5 bg-slate-200/80 rounded-full overflow-hidden mb-2.5">
+                            <div class="h-full rounded-full transition-all duration-500 ${isFirst ? 'bg-gradient-to-r from-blue-600 to-sky-400' : 'bg-slate-600'}" style="width: ${barWidth}%"></div>
+                        </div>
+
+                        <!-- Nhận xét chuyên sâu theo tác vụ -->
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            ${tool.notes[taskKey]}
+                        </p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 4. Gắn sự kiện click cho các nút chọn tác vụ
+        document.querySelectorAll('.task-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Reset trạng thái active
+                document.querySelectorAll('.task-btn').forEach(b => {
+                    b.classList.remove('active', 'border-2', 'border-blue-600', 'shadow-md', 'shadow-blue-600/10');
+                    b.classList.add('border', 'border-slate-200');
+                    b.querySelector('span:first-child').classList.replace('text-blue-600', 'text-slate-400');
+                    b.querySelector('span:last-child').classList.replace('bg-blue-600', 'bg-slate-200');
+                });
+
+                // Kích hoạt nút được chọn
+                btn.classList.add('active', 'border-2', 'border-blue-600', 'shadow-md', 'shadow-blue-600/10');
+                btn.classList.remove('border', 'border-slate-200');
+                btn.querySelector('span:first-child').classList.replace('text-slate-400', 'text-blue-600');
+                btn.querySelector('span:last-child').classList.replace('bg-slate-200', 'bg-blue-600');
+
+                renderEvaluation(btn.dataset.task);
+            });
+        });
+
+        // 5. Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+        });
+
+        // 6. Hiệu ứng hạt năng lượng & luồng dữ liệu trên Canvas Hero Sci-Fi Lab
+        function initHeroSciFiCanvas() {
+            const canvas = document.getElementById('heroSciFiCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let width, height, particles;
+
+            function resize() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                width = canvas.width = rect.width * (window.devicePixelRatio || 1);
+                height = canvas.height = rect.height * (window.devicePixelRatio || 1);
+                ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
+                particles = Array.from({ length: 28 }, () => ({
+                    x: Math.random() * rect.width,
+                    y: Math.random() * rect.height,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    vy: (Math.random() - 0.5) * 0.45,
+                    r: Math.random() * 2 + 1
+                }));
+            }
+
+            function animate() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                ctx.clearRect(0, 0, rect.width, rect.height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.x < 0 || p.x > rect.width) p.vx *= -1;
+                    if (p.y < 0 || p.y > rect.height) p.vy *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                        if (dist < 95) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(56, 189, 248, ${0.22 * (1 - dist / 95)})`;
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            animate();
+        }
+
+        // Khởi tạo mặc định với tác vụ 01 & hiệu ứng Canvas
+        renderEvaluation('embedded');
+        initHeroSciFiCanvas();
+    </script>
+</body>
+</html>
